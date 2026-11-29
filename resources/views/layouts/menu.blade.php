@@ -359,7 +359,8 @@
                   <i class="nav-icon bi bi-journal-check"></i>
                   <p>IELTS 
                     {{-- <sup class="text-success text-xs"><b>READY</b></sup> --}}
-                  <sup class="badge rounded-pill text-bg-success pulse-chip ms-1" style="font-size: 0.7rem;">Ready</sup>
+                  {{-- <sup class="badge rounded-pill text-bg-success pulse-chip ms-1" style="font-size: 0.7rem;">Ready</sup> --}}
+                  <sup class="text-warning text-xs"><b>TBA</b></sup>
                 </p>
                 </a>
               </li>
@@ -369,12 +370,12 @@
                   <p>PTE <sup class="text-warning text-xs"><b>TBA</b></sup></p>
                 </a>
               </li>
-              <li class="nav-item">
+              {{-- <li class="nav-item">
                 <a href="{{ route('exams.show', ['examName' => 'gre']) }}" class="nav-link">
                   <i class="nav-icon bi bi-grip-horizontal"></i>
                   <p>GRE <sup class="text-warning text-xs"><b>TBA</b></sup></p>
                 </a>
-              </li>
+              </li> --}}
               <li class="nav-item">
                 <a href="{{ route('exams.show', ['examName' => 'duolingo']) }}" class="nav-link">
                   <i class="nav-icon bi bi-grip-horizontal"></i>
@@ -383,20 +384,20 @@
                   </p>
                 </a>
               </li>
-              <li class="nav-item">
+              {{-- <li class="nav-item">
                 <a href="{{ route('exams.show', ['examName' => 'gmat']) }}" class="nav-link">
                   <i class="nav-icon bi bi-grip-horizontal"></i>
                   <p>GMAT <sup class="text-warning text-xs"><b>TBA</b></sup></p>
                 </a>
-              </li>
-              <li class="nav-item">
+              </li> --}}
+              {{-- <li class="nav-item">
                 <a href="{{ route('exams.show', ['examName' => 'bangladesh_bank_ad']) }}" class="nav-link">
                   <i class="nav-icon bi bi-bank"></i>
                   <p>Bangladesh Bank AD
                     <sup class="badge rounded-pill text-bg-success pulse-chip ms-1" style="font-size: 0.7rem;">Ready</sup>
                   </p>
                 </a>
-              </li>
+              </li> --}}
 
               <li class="nav-header">Services</li>
               <li class="nav-item">

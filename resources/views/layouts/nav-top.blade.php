@@ -151,7 +151,7 @@
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                 <img
-                  src="{{ asset('images/profile.png') }}"
+                  src="{{ asset('images/default-avatar.svg') }}"
                   class="user-image rounded-circle shadow"
                   alt="User Image"
                   style="width:30px;height:30px;object-fit:cover;border:1px solid #dee2e6;"
@@ -162,7 +162,7 @@
                 <!--begin::User Image-->
                 <li class="user-header text-bg-primary">
                   <img
-                    src="{{ asset('images/profile.png') }}"
+                    src="{{ asset('images/default-avatar.svg') }}"
                     class="rounded-circle shadow"
                     alt="User Image"
                     style="width:80px;height:80px;object-fit:cover;border:3px solid #fff;"
