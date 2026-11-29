@@ -6,8 +6,8 @@
  * multi-stage writing, multi-turn speaking and microphone recording.
  *
  * Every response is saved to the server as soon as it is given, with a short
- * notification. The current position, timers and audio plays are saved too, so a
- * refresh or a later visit resumes in the same place.
+ * notification. The test is taken in one sitting: the position and timers are not
+ * stored, so reopening the page starts again from the first question.
  */
 (function () {
     'use strict';
@@ -18,7 +18,6 @@
     const LOW_TIME_SEC          = 10;
     const TEXT_SAVE_DELAY_MS    = 1500;
     const BLANK_SAVE_DELAY_MS   = 1000;
-    const STATE_SAVE_EVERY_MS   = 10000;
     const SAVE_RETRIES          = 3;
     const TOAST_MS              = 1800;
 
@@ -38,8 +37,7 @@
     document.getElementById('detTotal').textContent = questions.length;
     document.getElementById('detAnsweredTotal').textContent = questions.length;
 
-    let current  = -1;
-    let finished = false;
+    let current = -1;
 
     /* ── Notifications ─────────────────────────────────────────────── */
 
@@ -208,81 +206,10 @@
         });
     }
 
-    /* ── Exam state (position, timers, plays) ──────────────────────── */
-
-    let currentDeadline = null; // ms timestamp of the running question or step timer
-    let stateTimer = null;
-
-    function remainingSec(deadline) {
-        return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-    }
-
-    function stateSnapshot() {
-        const card = finished ? questions[questions.length - 1] : questions[current];
-        if (!card) return null;
-
-        const groups = {};
-        Object.keys(groupDeadlines).forEach(function (id) { groups[id] = remainingSec(groupDeadlines[id]); });
-
-        const plays = Array.from(card.querySelectorAll('[data-role="audio"]')).map(function (w) { return w.getPlays(); });
-
-        return {
-            mapping_id: parseInt(card.dataset.mappingId, 10),
-            step: card.stepIndex || 0,
-            remaining: currentDeadline ? remainingSec(currentDeadline) : null,
-            groups: groups,
-            plays: plays,
-            finished: finished,
-            saved_at: Date.now(),
-        };
-    }
-
-    /*
-     * The state is also kept in the browser. A request sent while the page unloads can
-     * reach the server after the reloaded page has already been served, so on resume
-     * the newer of the two copies wins.
-     */
-    const LOCAL_KEY = 'det_state_' + CFG.attemptId;
-
-    function storeLocally(state) {
-        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) { /* Storage may be disabled. */ }
-    }
-
-    function newestState() {
-        let local = null;
-        try { local = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch (e) { local = null; }
-        const server = CFG.state;
-        if (!local) return server;
-        if (!server) return local;
-        return (local.saved_at || 0) > (server.saved_at || 0) ? local : server;
-    }
-
-    function saveState() {
-        const state = stateSnapshot();
-        if (!state) return;
-        storeLocally(state);
-        fetch(CFG.stateUrl, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': CFG.csrf, 'Accept': 'application/json', 'Content-Type': 'application/json' },
-            body: JSON.stringify({ state: state }),
-            credentials: 'same-origin',
-            keepalive: true,
-        }).catch(function () { /* The next checkpoint will retry. */ });
-    }
-
-    /** Leaving the page: flush typed answers and the position with requests that outlive the page. */
+    /** Leaving the page: send any typed answer that is still waiting for its save. */
     function saveOnExit() {
         if (current < 0) return;
         questions.forEach(function (card) { if (debounces.has(card)) saveNow(card); });
-
-        const state = stateSnapshot();
-        if (state) storeLocally(state);
-        if (state && navigator.sendBeacon) {
-            const body = new FormData();
-            body.append('_token', CFG.csrf);
-            body.append('state', JSON.stringify(state));
-            navigator.sendBeacon(CFG.stateUrl, body);
-        }
     }
 
     document.addEventListener('visibilitychange', function () {
@@ -291,6 +218,12 @@
     window.addEventListener('pagehide', saveOnExit);
 
     /* ── Timer ─────────────────────────────────────────────────────── */
+
+    let currentDeadline = null; // ms timestamp of the running question or step timer
+
+    function remainingSec(deadline) {
+        return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    }
 
     const groupDeadlines = {}; // group id => ms timestamp shared across its subtasks
     let timerHandle = null;
@@ -367,7 +300,6 @@
         }
 
         wrap.getPlays = function () { return plays; };
-        wrap.setPlays = function (n) { plays = Math.max(0, parseInt(n, 10) || 0); refresh(); };
 
         wrap.playClip = function () {
             if (plays >= maxPlays || !audio.paused) return;
@@ -390,7 +322,7 @@
         refresh();
     }
 
-    /** Autoplay only clips that have not been played yet, so a resumed question does not use up a play. */
+    /** Autoplay only clips that have not been played yet. */
     function startAutoplay(root) {
         root.querySelectorAll('[data-role="audio"][data-autoplay]').forEach(function (wrap) {
             if (wrap.offsetParent !== null && wrap.getPlays() === 0) wrap.playClip();
@@ -577,10 +509,8 @@
         return selector ? Array.from(card.querySelectorAll(selector)) : [];
     }
 
-    /** @param {?number} remaining seconds left when resuming, otherwise the step's full time */
-    function enterStep(card, index, remaining) {
+    function enterStep(card, index) {
         const steps = stepsOf(card);
-        index = Math.min(index, steps.length - 1);
         card.stepIndex = index;
 
         steps.forEach(function (step, i) {
@@ -600,14 +530,8 @@
         const step = steps[index];
         nextLabel.textContent = index < steps.length - 1 ? 'Continue' : 'Next';
 
-        const seconds = remaining !== undefined && remaining !== null ? remaining : (parseInt(step.dataset.time, 10) || 0);
-        if (remaining === 0) {
-            setTimeout(advance, 0);
-            return;
-        }
-        runFor(seconds, advance);
+        runFor(parseInt(step.dataset.time, 10) || 0, advance);
         startAutoplay(step);
-        saveState();
     }
 
     /* ── Navigation ────────────────────────────────────────────────── */
@@ -621,10 +545,8 @@
 
     function showFinish() {
         current = questions.length;
-        finished = true;
         clearTimer();
         releaseMicrophone();
-        clearInterval(stateTimer);
         questions.forEach(function (q) { q.style.display = 'none'; });
         overview.style.display = 'none';
         nav.style.display = 'none';
@@ -632,17 +554,11 @@
         pill.textContent = 'Finished';
         refreshAnsweredCount();
         finish.style.display = '';
-        saveState();
     }
 
-    /**
-     * @param {number} index
-     * @param {{step?: number, remaining?: ?number, plays?: number[]}} [resume]
-     */
-    function show(index, resume) {
+    function show(index) {
         const card = questions[index];
         current = index;
-        resume = resume || {};
 
         questions.forEach(function (q, i) { q.style.display = i === index ? '' : 'none'; });
         pill.textContent = card.dataset.section || '';
@@ -651,14 +567,9 @@
         window.scrollTo(0, 0);
         preloadAudio(questions[index + 1]);
 
-        (resume.plays || []).forEach(function (n, i) {
-            const wrap = card.querySelectorAll('[data-role="audio"]')[i];
-            if (wrap) wrap.setPlays(n);
-        });
-
         const steps = stepsOf(card);
         if (steps.length) {
-            enterStep(card, resume.step || 0, resume.remaining);
+            enterStep(card, 0);
             return;
         }
 
@@ -668,16 +579,11 @@
                 groupDeadlines[id] = Date.now() + parseInt(card.dataset.groupLimit, 10) * 1000;
             }
             runUntil(groupDeadlines[id], advance);
-        } else if (resume.remaining === 0 && parseInt(card.dataset.answerTime, 10) > 0) {
-            setTimeout(advance, 0); // Its time ran out before the student left.
-            return;
         } else {
-            const own = parseInt(card.dataset.answerTime, 10) || 0;
-            runFor(resume.remaining !== undefined && resume.remaining !== null ? resume.remaining : own, advance);
+            runFor(parseInt(card.dataset.answerTime, 10) || 0, advance);
         }
 
         startAutoplay(card);
-        saveState();
     }
 
     /** Move on one step: the next stage or turn if there is one, otherwise the next question. */
@@ -710,26 +616,7 @@
         overview.style.display = 'none';
         nav.style.display = '';
         progress.style.display = '';
-        stateTimer = setInterval(saveState, STATE_SAVE_EVERY_MS);
-
-        const state = newestState();
-        const index = state ? questions.findIndex(function (q) { return q.dataset.mappingId === String(state.mapping_id); }) : -1;
-
-        if (index < 0) {
-            show(0);
-            return;
-        }
-
-        Object.keys(state.groups || {}).forEach(function (id) {
-            groupDeadlines[id] = Date.now() + state.groups[id] * 1000;
-        });
-
-        if (state.finished) {
-            showFinish();
-            return;
-        }
-
-        show(index, { step: state.step, remaining: state.remaining, plays: state.plays });
+        show(0);
     }
 
     document.addEventListener('click', function (e) {
@@ -792,21 +679,6 @@
         textarea.addEventListener('input', update);
         update();
     });
-
-    // A position saved only in this browser still means the student is resuming.
-    const resumeState = newestState();
-    const beginBtn    = document.querySelector('[data-det-action="begin"]');
-    if (resumeState && resumeState.mapping_id && beginBtn && !CFG.state) {
-        beginBtn.firstChild.textContent = 'Resume test ';
-    }
-
-    // The local copy is no longer needed once the test is submitted.
-    const submitForm = document.getElementById('detSubmitForm');
-    if (submitForm) {
-        submitForm.addEventListener('submit', function () {
-            try { localStorage.removeItem(LOCAL_KEY); } catch (e) { /* ignore */ }
-        });
-    }
 
     refreshAnsweredCount();
 })();

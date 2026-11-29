@@ -29,9 +29,9 @@
     @if($attempt->isInProgress())
         {{-- ── Not submitted yet ───────────────────────────────────── --}}
         <div class="det-card text-center">
-            <h4 class="mb-2">This test is still in progress</h4>
-            <p class="text-muted">Your answers are saved. You can continue where you left off.</p>
-            <a href="{{ route('duolingo.exam.play', $attempt->id) }}" class="btn btn-success">Resume test</a>
+            <h4 class="mb-2">This test has not been submitted</h4>
+            <p class="text-muted">The test is taken in one sitting. Opening it again starts from the first question.</p>
+            <a href="{{ route('duolingo.exam.play', $attempt->id) }}" class="btn btn-success">Open test</a>
         </div>
 
     @elseif(!$attempt->isPublished())

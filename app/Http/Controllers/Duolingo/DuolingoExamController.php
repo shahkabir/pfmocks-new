@@ -29,7 +29,11 @@ class DuolingoExamController extends Controller
         private readonly DuolingoResultService $results,
     ) {}
 
-    /** GET /duolingo/exam/{module}/start — bootstrap (or resume) an attempt. */
+    /**
+     * GET /duolingo/exam/{module}/start — open the student's unfinished attempt, or a new one.
+     * The test is taken in one sitting; reopening it starts again from the first question,
+     * with any answers already saved kept.
+     */
     public function start(Module $module)
     {
         abort_unless($module->module_type === DuolingoModule::MODULE_TYPE, 404);
@@ -45,7 +49,7 @@ class DuolingoExamController extends Controller
         return redirect()->route('duolingo.exam.play', $attempt->id);
     }
 
-    /** GET /duolingo/exam/attempt/{attempt} — main play view, resuming from the saved state. */
+    /** GET /duolingo/exam/attempt/{attempt} — main play view. */
     public function play(DuolingoAttempt $attempt)
     {
         $this->authorizeOwner($attempt);
@@ -104,44 +108,6 @@ class DuolingoExamController extends Controller
         return response()->json(['ok' => true, 'saved_at' => $answer->updated_at->toIso8601String()]);
     }
 
-    /** POST /duolingo/exam/attempt/{attempt}/state — remember the current position and timers. */
-    public function saveState(Request $request, DuolingoAttempt $attempt): JsonResponse
-    {
-        $this->authorizeOwner($attempt);
-        if (!$attempt->isInProgress()) {
-            return response()->json(['ok' => false], 422);
-        }
-
-        // sendBeacon posts the state as a JSON string field.
-        $raw   = $request->input('state');
-        $state = is_string($raw) ? (json_decode($raw, true) ?: []) : (array) $raw;
-
-        $data = Validator::make($state, [
-            'mapping_id' => 'required|integer',
-            'step'       => 'nullable|integer|min:0|max:20',
-            'remaining'  => 'nullable|integer|min:0|max:7200',
-            'groups'     => 'nullable|array|max:50',
-            'groups.*'   => 'integer|min:0|max:7200',
-            'plays'      => 'nullable|array|max:30',
-            'plays.*'    => 'integer|min:0|max:20',
-            'finished'   => 'nullable|boolean',
-            'saved_at'   => 'nullable|integer|min:0',
-        ])->validate();
-
-        // An older checkpoint arriving late must not overwrite a newer one.
-        $previous = (int) ($attempt->state['saved_at'] ?? 0);
-        if (isset($data['saved_at']) && $data['saved_at'] < $previous) {
-            return response()->json(['ok' => true, 'stale' => true]);
-        }
-
-        if (!$this->exam->findMapping($attempt, (int) $data['mapping_id'])) {
-            return response()->json(['ok' => false], 422);
-        }
-
-        $this->exam->saveState($attempt, $data);
-
-        return response()->json(['ok' => true]);
-    }
 
     /** POST /duolingo/exam/attempt/{attempt}/submit — close the attempt and send it for evaluation. */
     public function submit(DuolingoAttempt $attempt)

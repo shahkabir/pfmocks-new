@@ -97,12 +97,6 @@ class DuolingoExamService
         });
     }
 
-    /** Remembers where the student is, so a refresh or a later visit resumes there. */
-    public function saveState(DuolingoAttempt $attempt, array $state): void
-    {
-        $attempt->update(['state' => $state, 'last_activity_at' => now()]);
-    }
-
     /** Closes the attempt and sends writing and speaking to an evaluator. */
     public function submit(DuolingoAttempt $attempt): DuolingoAttempt
     {

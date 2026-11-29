@@ -15,7 +15,7 @@
     </div>
     <div class="right">
         <a href="{{ route('dashboard.student') }}" class="btn btn-light btn-sm"
-           onclick="return confirm('Exit the test? Your answers are saved, and you can resume from this question later.');">
+           onclick="return confirm('Exit the test? The test is taken in one sitting. If you open it again, it starts from the first question.');">
             <i class="bi bi-box-arrow-right me-1"></i>Exit
         </a>
     </div>
@@ -37,8 +37,8 @@
     <div class="det-card" id="detOverview">
         <h4 class="mb-3"><i class="bi bi-clipboard-data me-2 text-success"></i>{{ $module->name }}</h4>
         <p class="text-muted">
-            Questions appear one at a time and most have their own timer. You cannot go back to an
-            earlier question, and when the time runs out the test moves on automatically.
+            The test is taken in one sitting. Questions appear one at a time and most have their own timer.
+            You cannot go back to an earlier question, and when the time runs out the test moves on automatically.
         </p>
         <table class="table table-bordered align-middle" style="max-width:640px;">
             <thead class="table-light">
@@ -59,14 +59,8 @@
             <i class="bi bi-mic me-1"></i>The speaking section needs your microphone, and listening tasks need audio.
             <br><i class="bi bi-cloud-check me-1"></i>Each answer is saved automatically as soon as you give it.
         </p>
-        @if(!empty($attempt->state['mapping_id']))
-            <div class="alert alert-info small">
-                <i class="bi bi-arrow-repeat me-1"></i>
-                Welcome back. Your answers are saved, and the test will continue from the question you were on, with the time you had left.
-            </div>
-        @endif
         <button type="button" class="btn btn-success" data-det-action="begin" @disabled($structure->isEmpty())>
-            {{ !empty($attempt->state['mapping_id']) ? 'Resume test' : 'Begin' }} <i class="bi bi-arrow-right ms-1"></i>
+            Begin <i class="bi bi-arrow-right ms-1"></i>
         </button>
     </div>
 
@@ -126,7 +120,7 @@
         <form method="POST" action="{{ route('duolingo.exam.submit', $attempt->id) }}" id="detSubmitForm"
               onsubmit="return confirm('Submit the test? You cannot change your answers afterwards.');">
             @csrf
-            <button type="submit" class="btn btn-primary" id="detSubmitButton"><i class="bi bi-check2-circle me-1"></i>Submit test</button>
+            <button type="submit" class="btn btn-primary" id="detSubmitButton"><i class="bi bi-check2-circle me-1"></i>Submit Test</button>
         </form>
     </div>
 </div>
@@ -136,11 +130,8 @@
 
 <script>
     window.DET_CONFIG = {
-        attemptId:  @json($attempt->id),
-        answerUrl:  @json(route('duolingo.exam.answer', $attempt->id)),
-        stateUrl:   @json(route('duolingo.exam.state', $attempt->id)),
-        csrf:       @json(csrf_token()),
-        state:      @json($attempt->state),
+        answerUrl:   @json(route('duolingo.exam.answer', $attempt->id)),
+        csrf:        @json(csrf_token()),
         answeredIds: @json(array_map('strval', array_keys($answers))),
     };
 </script>

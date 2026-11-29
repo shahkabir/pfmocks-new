@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap justify-content-end align-items-center gap-1">
     @if($latest?->isInProgress())
         <a href="{{ route('exam.start', $module->id) }}" target="_blank" class="btn btn-buy">
-            <i class="bi bi-play-fill"></i> Resume
+            <i class="bi bi-play-fill"></i> Start
         </a>
     @else
         @if($latest?->isPublished())
