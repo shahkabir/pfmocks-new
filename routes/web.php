@@ -34,6 +34,12 @@ Route::post('/verify-otp',[RegisterController::class,'verifyOTP'])->name('otp.ve
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
+// Cold email opt-out (public; the token identifies the recipient)
+Route::get ('/email/unsubscribe/{token}', [\App\Http\Controllers\ColdEmail\UnsubscribeController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{48}')->name('cold-email.unsubscribe');
+Route::post('/email/unsubscribe/{token}', [\App\Http\Controllers\ColdEmail\UnsubscribeController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{48}')->name('cold-email.unsubscribe.confirm');
+
 Route::get('/login',[RegisterController::class,'loginView'])->name('login');
 Route::post('/login',[RegisterController::class,'validateLogin'])->name('login.submit');
 Route::get('/logout',[RegisterController::class,'logout'])->name('logout');

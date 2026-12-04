@@ -21,5 +21,6 @@ class AppServiceProvider extends ServiceProvider
     {
         // Laravel only scans the top level of database/migrations, so module folders are registered here.
         $this->loadMigrationsFrom(database_path('migrations/duolingo'));
+        $this->loadMigrationsFrom(database_path('migrations/cold_email'));
     }
 }

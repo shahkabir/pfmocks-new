@@ -63,6 +63,17 @@ Route::get('payments/{id}',               [AdminPaymentController::class, 'show'
 Route::post('payments/{id}/approve',      [AdminPaymentController::class, 'approve'])->name('payments.approve');
 Route::post('payments/{id}/reject',       [AdminPaymentController::class, 'reject'])->name('payments.reject');
 
+// ── Cold email outreach ─────────────────────────────────────────────────────
+Route::prefix('cold-email')->name('cold-email.')->controller(\App\Http\Controllers\Admin\ColdEmail\ColdEmailController::class)->group(function () {
+    Route::get ('/',         'index')->name('index');
+    Route::get ('list',      'list')->name('list');
+    Route::get ('sample',    'sample')->name('sample');
+    Route::post('upload',    'upload')->name('upload');
+    Route::post('toggle',    'toggle')->name('toggle');
+    Route::post('settings',  'settings')->name('settings');
+    Route::post('reset',     'reset')->name('reset');
+});
+
 // ── PTE ─────────────────────────────────────────────────────────────────────
 Route::prefix('pte')->name('pte.')->group(function () {
     Route::resource('sections',          PteSectionController::class)->except(['show']);

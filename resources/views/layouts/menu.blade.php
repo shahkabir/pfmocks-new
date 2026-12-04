@@ -433,6 +433,14 @@
                 </li>
 
                 <li class="nav-item">
+                  <a href="{{ route('admin.cold-email.index') }}"
+                     class="nav-link {{ request()->routeIs('admin.cold-email.*') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-envelope-paper-fill"></i>
+                    <p>Cold Email</p>
+                  </a>
+                </li>
+
+                <li class="nav-item">
                   <a href="{{ route('admin.exams.index') }}"
                      class="nav-link {{ request()->routeIs('admin2.exams.*') ? 'active' : '' }}">
                     <i class="nav-icon bi bi-mortarboard-fill"></i>
