@@ -272,7 +272,7 @@
                         </div>
 
                         <div class="mb-2">
-                            <div class="step"><span class="step-number">1</span>Open bKash, tap <b>Make Payment</b></div>
+                            <div class="step"><span class="step-number">1</span>Open bKash, tap <b>Send Money</b></div>
                             <div class="step"><span class="step-number">2</span>Enter the payee number above</div>
                             <div class="step"><span class="step-number">3</span>Pay the exact amount</div>
                             <div class="step"><span class="step-number">4</span>Paste the Trx ID below</div>

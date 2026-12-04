@@ -15,9 +15,10 @@ use Termwind\Components\Raw;
 //     return view('layouts.index');
 // });
 
-// Route::get('/', function () {
-//     return view('welcome');
-// });
+// Landing on the bare domain: signed-in users go to their dashboard, everyone else to sign in.
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+})->name('home');
 
 Route::get('/csrf-token', function () {
     return response()->json([

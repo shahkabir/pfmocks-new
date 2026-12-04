@@ -20,6 +20,32 @@
             font-family: 'Segoe UI', system-ui, sans-serif;
         }
 
+        .auth-wrap {
+            width: 100%;
+            max-width: 420px;
+            margin: 1.5rem 1rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            margin-bottom: .75rem;
+            color: #fff;
+            font-size: .9rem;
+            font-weight: 500;
+            text-decoration: none;
+            opacity: .9;
+            transition: opacity .15s, transform .15s;
+        }
+
+        .back-link:hover,
+        .back-link:focus {
+            color: #fff;
+            opacity: 1;
+            transform: translateX(-2px);
+        }
+
         .auth-card {
             width: 100%;
             max-width: 420px;
@@ -209,7 +235,12 @@
 </head>
 <body>
 
-<div class="auth-card fade-up">
+<div class="auth-wrap fade-up">
+<a href="https://www.perfectmocks.com" class="back-link">
+    <i class="bi bi-arrow-left"></i>Back to website
+</a>
+
+<div class="auth-card">
     <div class="auth-card-header">
         <img src="{{ asset('logo.png') }}" alt="PerfectMocks">
     </div>
@@ -265,6 +296,7 @@
             </a>
         </div>
     </div>
+</div>
 </div>
 
 <!-- OTP Modal -->

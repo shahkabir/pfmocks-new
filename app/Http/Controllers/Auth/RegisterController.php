@@ -222,7 +222,11 @@ class RegisterController extends Controller
 
             }else if($user->role == 'user'){
 
-                return redirect()->route('dashboard.student');
+                //return redirect()->route('dashboard.student');
+                
+                //For now, redirect to duolingo exam page for students
+                return redirect()->route('exams.show', ['examName' => 'duolingo']);       
+                //Route::get('/exam~/{examName}', [ExamController::class, 'showExams'])->name('exams.show');
             }else if($user->role == 'evaluator'){
 
                 return redirect()->route('dashboard.student');
