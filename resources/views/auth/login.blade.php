@@ -236,8 +236,8 @@
 <body>
 
 <div class="auth-wrap fade-up">
-<a href="https://www.perfectmocks.com" class="back-link">
-    <i class="bi bi-arrow-left"></i>Back to website
+<a href="https://www.perfectmocks.com" class="back-link" target="_blank" rel="noopener noreferrer">
+    <i class="bi bi-arrow-left"></i>Back to PerfectMocks.com
 </a>
 
 <div class="auth-card">
